@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>即日即戦力 教育体制レベル診断</title>
+<style>
+  :root{
+    --bg:#f5f6fa; --ink:#1c2330; --sub:#6e7686; --line:#e8eaf1; --card:#ffffff;
+    --red:#db1527; --red2:#ff5a6a; --red-soft:#fff3f4; --red-soft2:#ffe6e9;
+    --grad:linear-gradient(135deg,#db1527,#ff5a6a);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif;
+    background:radial-gradient(1000px 640px at 88% -12%,#ffe7ea 0%,var(--bg) 55%);
+    color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:28px 18px 80px;}
+  header.app{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .brand-pill{display:inline-flex;align-items:center;}
+  .brand-logo svg{height:24px;width:auto;display:block;}
+  header.app .htext{padding-left:4px;border-left:3px solid transparent;}
+  header.app h1{font-size:19px;margin:0;line-height:1.3;}
+  header.app p{margin:3px 0 0;color:var(--sub);font-size:13px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;
+    box-shadow:0 12px 40px rgba(219,21,39,.06),0 2px 8px rgba(20,25,40,.04);}
+  .hidden{display:none!important;}
+
+  /* PIN */
+  .pin-wrap{max-width:420px;margin:7vh auto 0;text-align:center;}
+  .pin-display{letter-spacing:.5em;font-size:34px;font-weight:800;height:54px;line-height:54px;margin:18px 0;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;}
+  .pin-pad button{padding:18px 0;font-size:22px;font-weight:700;border-radius:14px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer;transition:.14s;}
+  .pin-pad button:hover{background:var(--red-soft);border-color:#f4c4ca;}
+  .pin-pad button:active{transform:scale(.96);}
+  .pin-pad .alt{color:var(--sub);font-size:14px;}
+  .pin-err{color:var(--red);min-height:20px;font-size:13px;margin-top:10px;}
+
+  h2.sec{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px;justify-content:center;}
+  .sec-tag{font-size:11px;background:var(--grad);color:#fff;padding:3px 9px;border-radius:20px;font-weight:700;letter-spacing:.03em;}
+  .sec-desc{color:var(--sub);font-size:13px;margin:0 0 18px;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  @media(max-width:620px){.grid{grid-template-columns:1fr;}}
+  .field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;}
+  .field input,.field select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:#fcfcfe;color:var(--ink);font-size:15px;transition:.14s;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft);}
+
+  .q-cat{font-size:13px;font-weight:800;color:var(--red);margin:24px 0 8px;
+    border-left:3px solid var(--red);padding-left:10px;}
+  .q{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;
+    border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;transition:.14s;}
+  .q:hover{border-color:#f0ccd1;box-shadow:0 4px 14px rgba(219,21,39,.05);}
+  .q .qt{font-size:14px;line-height:1.5;}
+  .q .qt small{display:block;color:var(--sub);font-size:12px;margin-top:3px;}
+  .yn{display:flex;gap:8px;flex:none;}
+  .yn button{border:1px solid var(--line);background:#fff;color:var(--sub);padding:9px 16px;border-radius:10px;
+    cursor:pointer;font-weight:700;font-size:14px;transition:.14s;}
+  .yn button.yes.active{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(219,21,39,.25);}
+  .yn button.no.active{background:#2b3242;border-color:#2b3242;color:#fff;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:12px;
+    border:none;cursor:pointer;font-size:15px;font-weight:700;background:var(--grad);color:#fff;
+    box-shadow:0 8px 20px rgba(219,21,39,.25);transition:.14s;}
+  .btn:hover{filter:brightness(1.04);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:none;}
+  .btn.ghost:hover{border-color:#f0ccd1;background:var(--red-soft);}
+  .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap;}
+  .progress-top{height:6px;background:#eceef4;border-radius:6px;overflow:hidden;margin-bottom:20px;}
+  .progress-top .pf{height:100%;width:0;background:var(--grad);transition:width .3s;}
+
+  /* ====== ガチャ演出 ====== */
+  .gacha-stage{position:relative;height:400px;display:flex;align-items:center;justify-content:center;
+    perspective:1000px;overflow:hidden;border-radius:18px;
+    background:radial-gradient(circle at 50% 40%,#ffffff 0%,#fff1f3 55%,#ffe1e5 100%);
+    border:1px solid var(--line);margin-bottom:6px;}
+  .rays{position:absolute;width:760px;height:760px;opacity:0;transition:opacity .5s;
+    background:repeating-conic-gradient(from 0deg,
+      rgba(219,21,39,0) 0deg, rgba(219,21,39,.13) 6deg, rgba(219,21,39,0) 14deg);
+    animation:spin 9s linear infinite;}
+  .gacha-stage.flash .rays{opacity:.95;}
+  .gacha-stage.revealed .rays{opacity:.5;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .flash-ov{position:absolute;inset:0;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,0) 62%);
+    opacity:0;transition:opacity .25s;pointer-events:none;}
+  .gacha-stage.flash .flash-ov{opacity:1;}
+
+  .capsule{position:relative;width:150px;height:150px;z-index:2;filter:drop-shadow(0 14px 20px rgba(219,21,39,.22));}
+  .cap{position:absolute;left:0;width:150px;height:78px;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .5s;}
+  .cap.top{top:0;border-radius:78px 78px 10px 10px;background:linear-gradient(160deg,#ff7a88,#db1527);
+    box-shadow:inset 0 8px 16px rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.12);}
+  .cap.bot{top:72px;border-radius:10px 10px 78px 78px;background:linear-gradient(20deg,#ffffff,#ffd9de);
+    box-shadow:inset 0 -8px 16px rgba(255,255,255,.7);}
+  .seam{position:absolute;top:67px;left:-7px;width:164px;height:14px;border-radius:7px;
+    background:linear-gradient(#ffffff,#eef0f5);z-index:3;}
+  .capsule.open .top{transform:translateY(-220px) rotate(-30deg);opacity:0;}
+  .capsule.open .bot{transform:translateY(220px) rotate(22deg);opacity:0;}
+  .capsule.open .seam{opacity:0;transition:opacity .2s;}
+  .gacha-stage.shaking .capsule{animation:shake .22s infinite;}
+  @keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,2px) rotate(-5deg)}
+    50%{transform:translate(5px,-3px) rotate(4deg)}75%{transform:translate(-3px,3px) rotate(-3deg)}}
+
+  .monster-holder{position:absolute;width:250px;z-index:2;opacity:0;transform:scale(.15) translateY(40px);
+    transition:transform .65s cubic-bezier(.2,1.7,.4,1),opacity .4s;}
+  .monster-holder.show{opacity:1;transform:scale(1) translateY(0);}
+  .monster-holder svg{width:100%;display:block;filter:drop-shadow(0 16px 22px rgba(40,20,30,.22));
+    transform-style:preserve-3d;animation:floaty 4s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotateY(-9deg)}50%{transform:translateY(-14px) rotateY(9deg)}}
+
+  .gacha-caption{position:absolute;bottom:18px;z-index:4;font-weight:800;color:var(--red);font-size:15px;letter-spacing:.05em;}
+  .char-name{position:absolute;bottom:14px;left:50%;transform:translate(-50%,10px);z-index:5;text-align:center;
+    opacity:0;transition:.5s;max-width:90%;padding:9px 20px;border-radius:14px;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(4px);
+    border:1px solid #f3ccd2;box-shadow:0 8px 22px rgba(20,25,40,.18);}
+  .char-name.show{opacity:1;transform:translate(-50%,0);}
+  .char-name b{display:block;font-size:21px;font-weight:800;color:var(--ink);line-height:1.25;}
+  .char-name span{font-size:12.5px;color:var(--red);font-weight:600;}
+
+  .confetti{position:absolute;top:-24px;z-index:3;border-radius:2px;opacity:.95;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(440px) rotate(var(--rot));opacity:.15;}}
+
+  .result-body{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s;pointer-events:none;}
+  .result-body.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+
+  .score-hero{text-align:center;padding:18px 0 4px;}
+  .gauge{--p:0;width:190px;height:190px;border-radius:50%;margin:0 auto 12px;
+    background:conic-gradient(var(--red) calc(var(--p)*1%),#f0e3e5 0);
+    display:flex;align-items:center;justify-content:center;position:relative;}
+  .gauge::before{content:"";position:absolute;inset:15px;border-radius:50%;background:#fff;}
+  .gauge .inner{position:relative;text-align:center;}
+  .gauge .inner b{font-size:44px;line-height:1;color:var(--ink);}
+  .gauge .inner span{font-size:13px;color:var(--sub);}
+  .level-badge{display:inline-block;font-size:21px;font-weight:800;padding:8px 22px;border-radius:30px;margin:6px 0 4px;color:#fff;}
+  .level-desc{color:var(--sub);font-size:14px;max-width:560px;margin:6px auto 0;line-height:1.7;}
+
+  .bars{margin-top:26px;display:grid;gap:14px;}
+  .bar-row .bl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+  .bar-row .bl .bv{color:var(--red);font-weight:800;}
+  .track{height:10px;background:#eef0f5;border-radius:8px;overflow:hidden;}
+  .track .fill{height:100%;border-radius:8px;background:var(--grad);transition:width .8s;}
+
+  .meta-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+  .meta-list .chip{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--sub);}
+  .meta-list .chip b{color:var(--ink);}
+
+  .reco{margin-top:28px;}
+  .reco h3{font-size:15px;margin:0 0 12px;}
+  .reco-item{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;
+    background:linear-gradient(135deg,#fff,var(--red-soft));}
+  .reco-item .ic{font-size:20px;flex:none;}
+  .reco-item .rt{font-size:13.5px;line-height:1.6;}
+  .reco-item .rt b{color:var(--red);}
+
+  .pitch{margin-top:26px;padding:22px;border-radius:16px;background:linear-gradient(135deg,#fff,var(--red-soft2));border:1px solid var(--line);}
+  .pitch h3{margin:0 0 8px;font-size:15px;}
+  .pitch p{margin:0;color:var(--ink);font-size:14px;line-height:1.8;}
+  .pitch .hl{color:var(--red);font-weight:800;}
+
+  /* 動画CTA */
+  .video-cta{margin-top:26px;padding:26px;border-radius:20px;text-align:center;
+    background:linear-gradient(135deg,#ffffff,#fff1f3);
+    border:1px solid #f3ccd2;box-shadow:0 14px 36px rgba(219,21,39,.10);}
+  .video-cta .vtag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;
+    background:var(--grad);padding:4px 12px;border-radius:20px;margin-bottom:12px;}
+  .video-cta h3{margin:0 0 6px;font-size:20px;line-height:1.4;}
+  .video-cta h3 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .video-cta .lead{margin:0 auto 16px;color:var(--sub);font-size:13.5px;line-height:1.7;max-width:560px;}
+  .video-frame{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;
+    box-shadow:0 12px 30px rgba(20,25,40,.18);margin:0 auto 18px;max-width:640px;cursor:pointer;background:#0e1525;}
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .video-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:.3s;}
+  .video-frame:hover .video-poster{transform:scale(1.03);filter:brightness(.92);}
+  .play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:74px;height:74px;border-radius:50%;background:rgba(219,21,39,.92);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px rgba(219,21,39,.5);transition:.2s;}
+  .play-btn::after{content:"";border-style:solid;border-width:15px 0 15px 24px;
+    border-color:transparent transparent transparent #fff;margin-left:6px;}
+  .video-frame:hover .play-btn{transform:translate(-50%,-50%) scale(1.08);background:#db1527;}
+  .video-cta .btn{font-size:16px;padding:15px 30px;}
+  .video-cta .note{margin:12px 0 0;font-size:11.5px;color:var(--sub);}
+
+  footer{margin-top:40px;text-align:center;color:var(--sub);font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== PIN画面 ===== -->
+  <section id="screen-pin">
+    <div class="pin-wrap card">
+      <div class="brand-pill" style="justify-content:center;margin-bottom:18px;"><span class="brand-logo"></span></div>
+      <h2 class="sec">即日即戦力 教育体制レベル診断</h2>
+      <p class="sec-desc">PINコードを入力してください</p>
+      <div class="pin-display" id="pinDisplay">- - - -</div>
+      <div class="pin-pad">
+        <button onclick="pinPress('1')">1</button>
+        <button onclick="pinPress('2')">2</button>
+        <button onclick="pinPress('3')">3</button>
+        <button onclick="pinPress('4')">4</button>
+        <button onclick="pinPress('5')">5</button>
+        <button onclick="pinPress('6')">6</button>
+        <button onclick="pinPress('7')">7</button>
+        <button onclick="pinPress('8')">8</button>
+        <button onclick="pinPress('9')">9</button>
+        <button class="alt" onclick="pinClear()">クリア</button>
+        <button onclick="pinPress('0')">0</button>
+        <button class="alt" onclick="pinBack()">◀ 削除</button>
+      </div>
+      <div class="pin-err" id="pinErr"></div>
+    </div>
+  </section>
+
+  <!-- ===== 入力画面 ===== -->
+  <section id="screen-form" class="hidden">
+    <header class="app">
+      <div class="brand-pill"><span class="brand-logo"></span></div>
+      <div class="htext">
+        <h1>即日即戦力 教育体制レベル診断</h1>
+        <p>営業組織（テレアポ／訪問）の育成体制を診断します</p>
+      </div>
+    </header>
+    <div class="progress-top"><div class="pf" id="topProg"></div></div>
+
+    <div class="card">
+      <h2 class="sec" style="justify-content:flex-start;"><span class="sec-tag">STEP 1</span>会社・チームの基本情報</h2>
+      <p class="sec-desc">数値を手入力してください（診断結果の規模換算に使用します）</p>
+      <div class="grid">
+        <div class="field"><label>会社名 / チーム名</label><input id="f_company" type="text" placeholder="例）株式会社サンプル"></div>
+        <div class="field"><label>主な取扱商材</label>
+          <select id="f_product">
+            <option value="">選択してください</option>
+            <option>太陽光パネル</option><option>OA機器</option><option>通信回線・電力</option>
+            <option>保険・金融</option><option>その他無形商材</option><option>その他</option>
+          </select>
+        </div>
+        <div class="field"><label>営業メンバー総数（人）</label><input id="f_headcount" type="number" min="0" placeholder="例）20"></div>
+        <div class="field"><label>うち入社1年未満（人）</label><input id="f_junior" type="number" min="0" placeholder="例）8"></div>
+        <div class="field"><label>1人あたり1日のテレアポ件数</label><input id="f_calls" type="number" min="0" placeholder="例）120"></div>
+        <div class="field"><label>現状のアポ獲得率（%）</label><input id="f_aporate" type="number" min="0" max="100" placeholder="例）2"></div>
+        <div class="field"><label>新人が独り立ちするまでの平均日数</label><input id="f_rampup" type="number" min="0" placeholder="例）45"></div>
+        <div class="field"><label>直近3ヶ月の離職者数（人）</label><input id="f_turnover" type="number" min="0" placeholder="例）3"></div>
+      </div>
+
+      <h2 class="sec" style="margin-top:30px;justify-content:flex-start;"><span class="sec-tag">STEP 2</span>教育体制チェック（はい / いいえ）</h2>
+      <p class="sec-desc">直感で「はい」か「いいえ」を選んでください。全16問。</p>
+      <div id="questions"></div>
+
+      <div class="actions">
+        <button class="btn ghost" onclick="resetAll()">入力をリセット</button>
+        <button class="btn" onclick="diagnose()">診断する 🎰</button>
+      </div>
+      <div class="pin-err" id="formErr" style="text-align:right;"></div>
+    </div>
+  </section>
+
+  <!-- ===== 結果画面 ===== -->
+  <section id="screen-result" class="hidden">
+    <header class="app">
+      <div class="brand-pill"><span class="brand-logo"></span></div>
+      <div class="htext"><h1>診断結果</h1><p id="resCompany">—</p></div>
+    </header>
+
+    <div class="card">
+      <!-- ガチャ劇場 -->
+      <div class="gacha-stage" id="gachaStage">
+        <div class="rays"></div>
+        <div class="flash-ov"></div>
+        <div class="capsule" id="capsule">
+          <div class="cap top"></div>
+          <div class="cap bot"></div>
+          <div class="seam"></div>
+        </div>
+        <div class="monster-holder" id="monsterHolder"></div>
+        <div class="gacha-caption" id="gachaCaption"></div>
+        <div class="char-name" id="charName"><b></b><span></span></div>
+      </div>
+
+      <!-- 結果本体 -->
+      <div class="result-body" id="resultBody">
+        <div class="score-hero">
+          <div class="gauge" id="gauge"><div class="inner"><b id="scoreNum">0</b><span>/ 100点</span></div></div>
+          <div class="level-badge" id="levelBadge">—</div>
+          <p class="level-desc" id="levelDesc"></p>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="meta-list" id="metaList"></div>
+        <div class="reco"><h3>🚀 優先改善アクション</h3><div id="recoList"></div></div>
+        <div class="pitch" id="pitch"></div>
+
+        <!-- 動画CTA -->
+        <div class="video-cta">
+          <span class="vtag">SOLUTION</span>
+          <h3>その課題、<span class="hl">「秒速、即戦力人材教育システム」</span>で解決できます</h3>
+          <p class="lead">はい/いいえで答えるだけの学習管理を仕組み化し、採用したその日から戦力になる教育体制へ。まずは1分の紹介動画でその全体像をご覧ください。</p>
+          <div class="video-frame" id="videoFrame" onclick="playVideo()" title="クリックで再生">
+            <img class="video-poster" src="バナー.jpg" alt="即戦力人材育成システム"
+              onerror="this.style.display='none'">
+            <div class="play-btn"></div>
+          </div>
+          <a class="btn" href="https://youtu.be/RjLlN4ltIoA" target="_blank" rel="noopener">▶ 紹介動画を視聴する</a>
+          <p class="note">※クリックするとYouTubeで動画が再生されます</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" onclick="backToForm()">◀ 入力に戻る</button>
+        <button class="btn" onclick="window.print()">この結果を印刷 / PDF保存</button>
+      </div>
+    </div>
+    <footer>※本診断は教育体制の整備度を簡易評価するものです。実際の導入効果は環境により異なります。</footer>
+  </section>
+
+</div>
+
+<script>
+/* ===================== ロゴ ===================== */
+const LOGO_SVG = `<svg viewBox="0 0 443.9 53.6" xmlns="http://www.w3.org/2000/svg">
+<path fill="#db1527" d="M48.2,41.3h-30.5l-5.4,10.7H0L26.7,1.6h12.6l26.7,50.4h-12.5l-5.4-10.7h0ZM43.3,32l-10.4-20.5-10.4,20.5h20.9-.1Z"/>
+<path fill="#db1527" d="M72.9,52V1.6h11.5v50.4h-11.5Z"/>
+<path fill="#1b2740" d="M114.6,26.8C114.6,10,127,0,146.6,0s32,9.9,32,26.8-12.4,26.8-32,26.8-32-9.9-32-26.8ZM167,26.8c0-10.8-7.8-16.8-20.3-16.8s-20.3,6-20.3,16.8,7.8,16.8,20.3,16.8,20.3-6,20.3-16.8Z"/>
+<path fill="#1b2740" d="M242.6,36.7c0,9.9-9.4,16.8-27.3,16.8s-23.1-3.6-30.8-10.2l6.6-7.8c6.2,5.7,14.2,8.4,24.5,8.4s15.4-1.9,15.4-6.1-5.2-5.3-16.8-6.3c-14.4-1.2-27.8-4.4-27.8-15.2S197.6,0,213.2,0s20.5,2.7,26.9,7.7l-6.3,8c-5.5-4.2-12.4-6-20.6-6s-15.2,1.2-15.2,5.8,7.2,4.8,17.2,5.5c16.1,1.3,27.4,4.7,27.4,15.8h0Z"/>
+<path fill="#1b2740" d="M251.9,52V1.6h11.5v50.4h-11.5Z"/>
+<path fill="#1b2740" d="M352.7,1.6v26.6c0,15.1-10,25.3-28.3,25.3s-28.3-10.2-28.3-25.3V1.6h11.5v25.8c0,10.1,5.9,16.1,16.8,16.1s16.8-6,16.8-16.1V1.6h11.5Z"/>
+<path fill="#1b2740" d="M409.4,52l-14.5-17.1h-18.2v17.1h-11.4V1.6h34.8c12.3,0,21.6,5.7,21.6,16.6s-5.7,13.9-14,15.8l15.6,17.9h-13.9ZM399.4,25.3c6,0,10.5-1.4,10.5-7.1s-4.5-7.1-10.5-7.1h-22.8v14.1h22.8Z"/>
+<path fill="#1b2740" d="M432.4,52V1.6h11.5v50.4h-11.5Z"/></svg>`;
+document.querySelectorAll('.brand-logo').forEach(e=>e.innerHTML=LOGO_SVG);
+
+/* ===================== PIN ===================== */
+const CORRECT_PIN="1234"; let pin="";
+function renderPin(){const s=["-","-","-","-"];for(let i=0;i<pin.length;i++)s[i]="●";document.getElementById('pinDisplay').textContent=s.join("  ");}
+function pinPress(n){if(pin.length>=4)return;pin+=n;renderPin();if(pin.length===4)setTimeout(checkPin,150);}
+function pinBack(){pin=pin.slice(0,-1);renderPin();document.getElementById('pinErr').textContent="";}
+function pinClear(){pin="";renderPin();document.getElementById('pinErr').textContent="";}
+function checkPin(){
+  if(pin===CORRECT_PIN){document.getElementById('screen-pin').classList.add('hidden');document.getElementById('screen-form').classList.remove('hidden');}
+  else{document.getElementById('pinErr').textContent="PINコードが正しくありません。もう一度入力してください。";pin="";renderPin();}
+}
+renderPin();
+
+/* ===================== 設問 ===================== */
+const QUESTIONS=[
+  {cat:"① 教育プログラムの仕組み化",w:8,good:"yes",t:"新人向けの体系化された研修カリキュラムが文書として存在する",s:"口頭・属人ではなく、誰が見ても同じ内容を教えられる状態"},
+  {cat:"① 教育プログラムの仕組み化",w:8,good:"yes",t:"テレアポのトークスクリプトが整備・標準化されている",s:"商材ごと・反論対応まで含めて用意されている"},
+  {cat:"① 教育プログラムの仕組み化",w:7,good:"yes",t:"年齢・経験レベル別（若手／中堅／年配）に教え方を分けている",s:"一律ではなく相手に合わせた段階設計がある"},
+  {cat:"① 教育プログラムの仕組み化",w:7,good:"no",t:"教育内容がベテラン個人の頭の中だけにある（マニュアル化されていない）",s:"※「いいえ」が高評価です"},
+  {cat:"② OJT・現場連携",w:7,good:"yes",t:"OJTに入る前に習得すべき『最低限の基礎スキル』が定義されている",s:"基礎を終えてから現場、という順序が明確"},
+  {cat:"② OJT・現場連携",w:7,good:"yes",t:"OJT担当者(トレーナー)が誰なのか明確に決まっている",s:"放置されず、必ず指導役がつく"},
+  {cat:"② OJT・現場連携",w:6,good:"no",t:"新人教育がベテランの『手が空いたとき』に行われている",s:"※「いいえ」が高評価です"},
+  {cat:"② OJT・現場連携",w:6,good:"yes",t:"ロールプレイ（模擬テレアポ）を定期的に実施している",s:"本番前に練習の場がある"},
+  {cat:"③ 進捗の見える化・評価",w:7,good:"yes",t:"新人の習熟度を数値・チェックリストで管理している",s:"感覚ではなくデータで進捗が分かる"},
+  {cat:"③ 進捗の見える化・評価",w:6,good:"yes",t:"テレアポの架電数・アポ率を個人別に記録・共有している",s:"KPIが可視化されている"},
+  {cat:"③ 進捗の見える化・評価",w:6,good:"yes",t:"優秀者のトークを録音・共有して学習に活用している",s:"成功事例が組織資産になっている"},
+  {cat:"③ 進捗の見える化・評価",w:5,good:"no",t:"成果は出ているが『なぜ売れたか』を言語化できていない",s:"※「いいえ」が高評価です"},
+  {cat:"④ 仕組みの自走・効率化",w:5,good:"yes",t:"新人が自分のペースで学べる教材（動画・eラーニング等）がある",s:"教える側の時間に依存しない"},
+  {cat:"④ 仕組みの自走・効率化",w:4,good:"yes",t:"すでにAIツール（リスト収集・DM・架電支援等）を業務に導入している",s:"効率化の土台がある"},
+  {cat:"④ 仕組みの自走・効率化",w:4,good:"yes",t:"教育担当者の負担が特定の人に偏りすぎていない",s:"複数人で分担できている"},
+  {cat:"④ 仕組みの自走・効率化",w:7,good:"no",t:"新人ごとに『教える内容』『到達レベル』にバラつきが大きい",s:"※「いいえ」が高評価です"},
+];
+const CATS=["① 教育プログラムの仕組み化","② OJT・現場連携","③ 進捗の見える化・評価","④ 仕組みの自走・効率化"];
+const answers={};
+function buildQuestions(){
+  const root=document.getElementById('questions');root.innerHTML="";let last="";
+  QUESTIONS.forEach((q,i)=>{
+    if(q.cat!==last){const h=document.createElement('div');h.className='q-cat';h.textContent=q.cat;root.appendChild(h);last=q.cat;}
+    const row=document.createElement('div');row.className='q';
+    row.innerHTML=`<div class="qt">${q.t}<small>${q.s}</small></div>
+      <div class="yn"><button class="yes" id="y${i}" onclick="answer(${i},'yes')">はい</button>
+      <button class="no" id="n${i}" onclick="answer(${i},'no')">いいえ</button></div>`;
+    root.appendChild(row);
+  });
+  updateProg();
+}
+function answer(i,v){answers[i]=v;document.getElementById('y'+i).classList.toggle('active',v==='yes');
+  document.getElementById('n'+i).classList.toggle('active',v==='no');updateProg();}
+function updateProg(){document.getElementById('topProg').style.width=(Object.keys(answers).length/QUESTIONS.length*100)+"%";}
+buildQuestions();
+
+/* ===================== モンスター（ポリゴン風 営業マン）====================== */
+function eye(cx,cy,type,skin){
+  if(type==='worried')
+    return `<line x1="${cx-9}" y1="${cy-11}" x2="${cx+7}" y2="${cy-6}" stroke="#13233f" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy}" r="4.5" fill="#13233f"/>`;
+  if(type==='blank')
+    return `<circle cx="${cx}" cy="${cy}" r="9" fill="#fff" stroke="#13233f" stroke-width="1.5"/>
+            <circle cx="${cx+2}" cy="${cy-2}" r="3" fill="#13233f"/>`;
+  if(type==='normal')
+    return `<polygon points="${cx},${cy-9} ${cx+8},${cy} ${cx},${cy+9} ${cx-8},${cy}" fill="#fff"/>
+            <circle cx="${cx}" cy="${cy}" r="4" fill="#142544"/>`;
+  if(type==='confident')
+    return `<polygon points="${cx},${cy-7} ${cx+8},${cy+1} ${cx},${cy+8} ${cx-8},${cy+1}" fill="#fff"/>
+            <circle cx="${cx}" cy="${cy+1}" r="3.5" fill="#142544"/>
+            <line x1="${cx-9}" y1="${cy-7}" x2="${cx+7}" y2="${cy-10}" stroke="#13233f" stroke-width="3" stroke-linecap="round"/>`;
+  if(type==='star'){
+    let p="";for(let k=0;k<10;k++){const r=k%2?4:11;const a=-Math.PI/2+k*Math.PI/5;p+=`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)} `;}
+    return `<polygon points="${p}" fill="#fff4b0" stroke="#e0a020" stroke-width="1"/>`;
+  }
+  return "";
+}
+function mouth(type){
+  if(type==='frown') return `<path d="M86 126 Q100 112 114 126" stroke="#7a2230" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if(type==='squiggle') return `<path d="M85 120 q7 -7 14 0 q7 7 14 0" stroke="#7a2230" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  if(type==='small') return `<path d="M89 119 Q100 127 111 119" stroke="#7a2230" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if(type==='smile') return `<path d="M85 118 Q100 132 115 118" stroke="#7a2230" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  if(type==='grin') return `<path d="M83 115 Q100 140 117 115 Z" fill="#5a1020"/>
+      <polygon points="88,116 93,116 90,124" fill="#fff"/><polygon points="107,116 112,116 110,124" fill="#fff"/>
+      <path d="M83 115 Q100 140 117 115" stroke="#3a0a14" stroke-width="2" fill="none"/>`;
+  return "";
+}
+function accessory(type,skinD,glow){
+  if(type==='droop') return `<path d="M84 36 Q66 20 74 6" stroke="${skinD}" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="74" cy="5" r="6" fill="${skinD}"/>
+      <path d="M116 36 Q134 22 126 8" stroke="${skinD}" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="126" cy="7" r="6" fill="${skinD}"/>
+      <path d="M150 64 q-6 11 0 15 q6 -4 0 -15" fill="#7fdfff"/>`;
+  if(type==='horns') return `<polygon points="76,40 66,8 92,36" fill="${skinD}"/><polygon points="124,40 134,8 108,36" fill="${skinD}"/>`;
+  if(type==='antenna') return `<line x1="100" y1="34" x2="100" y2="9" stroke="${skinD}" stroke-width="5"/>
+      <circle cx="100" cy="6" r="8" fill="${glow}"/><circle cx="100" cy="6" r="8" fill="${glow}" opacity=".5"/>`;
+  if(type==='headset') return `<path d="M56 86 Q100 16 144 86" stroke="#23262f" stroke-width="8" fill="none"/>
+      <rect x="44" y="78" width="15" height="26" rx="6" fill="#23262f"/>
+      <rect x="141" y="78" width="15" height="26" rx="6" fill="#23262f"/>
+      <path d="M52 100 Q42 124 80 122" stroke="#23262f" stroke-width="5" fill="none"/>
+      <circle cx="82" cy="122" r="5" fill="#23262f"/>`;
+  if(type==='crown') return `<polygon points="64,36 70,6 86,26 100,0 114,26 130,6 136,36" fill="#ffd24a" stroke="#e0a020" stroke-width="2"/>
+      <circle cx="70" cy="10" r="4" fill="#ff5a6a"/><circle cx="100" cy="4" r="5" fill="#4f8cff"/><circle cx="130" cy="10" r="4" fill="#22d3a6"/>
+      <rect x="62" y="34" width="76" height="7" rx="3" fill="#e6b52e"/>`;
+  return "";
+}
+function monsterSVG(c){
+  const V=[[100,34],[136.8,49.2],[152,86],[136.8,122.8],[100,138],[63.2,122.8],[48,86],[63.2,49.2]];
+  let head="";
+  for(let i=0;i<8;i++){const a=V[i],b=V[(i+1)%8];
+    head+=`<polygon points="100,86 ${a[0]},${a[1]} ${b[0]},${b[1]}" fill="${i%2?c.skinD:c.skin}" stroke="rgba(0,0,0,.07)" stroke-width="1"/>`;}
+  const ears=`<polygon points="48,74 34,86 48,100" fill="${c.skinD}"/><polygon points="152,74 166,86 152,100" fill="${c.skinD}"/>`;
+  const body=`
+    <ellipse cx="100" cy="200" rx="78" ry="62" fill="url(#aura)"/>
+    <polygon points="34,256 58,166 142,166 166,256" fill="${c.suit}"/>
+    <polygon points="34,256 58,166 100,256" fill="${c.suitD}" opacity=".55"/>
+    <polygon points="82,166 118,166 100,212" fill="#f2f5fb"/>
+    <polygon points="82,166 100,212 68,196" fill="${c.suitD}"/>
+    <polygon points="118,166 100,212 132,196" fill="${c.suitD}"/>
+    <polygon points="100,174 94,196 100,238 106,196" fill="${c.tie}"/>
+    <polygon points="95,168 105,168 107,179 93,179" fill="${c.tie}"/>
+    <circle cx="100" cy="226" r="2.6" fill="#fff" opacity=".6"/>
+    <polygon points="88,131 112,131 110,150 90,150" fill="${c.skin}"/>`;
+  return `<svg viewBox="0 0 200 272" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="aura" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="${c.glow}" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="${c.glow}" stop-opacity="0"/></radialGradient></defs>
+    ${body}${ears}${head}
+    ${eye(82,82,c.eyes,c.skin)}${eye(118,82,c.eyes,c.skin)}
+    ${mouth(c.mouth)}${accessory(c.acc,c.skinD,c.glow)}</svg>`;
+}
+
+/* レベル別キャラ設定（性格診断風） */
+const CFG={
+  1:{name:"ガムシャラ・ルーキー",tag:"気合だけが頼りの見習い営業モンスター",
+     skin:"#ff8a98",skinD:"#e2616f",suit:"#39414f",suitD:"#2a313d",tie:"#ff6b7a",glow:"#ff5a6a",
+     eyes:"worried",mouth:"frown",acc:"droop"},
+  2:{name:"タヨリーヌ二世",tag:"ベテラン頼みでフラフラ…依存型モンスター",
+     skin:"#ffc06b",skinD:"#e89a3f",suit:"#3a4a6b",suitD:"#2c3a54",tie:"#ffb020",glow:"#ffb020",
+     eyes:"blank",mouth:"squiggle",acc:"horns"},
+  3:{name:"ステップアップ・ミドル",tag:"標準化に目覚めた成長期モンスター",
+     skin:"#5fd0c0",skinD:"#3fae9e",suit:"#445072",suitD:"#333d59",tie:"#7c9cff",glow:"#22d3a6",
+     eyes:"normal",mouth:"small",acc:"antenna"},
+  4:{name:"シクミカ・マイスター",tag:"仕組みで売る実践派モンスター",
+     skin:"#5f9bff",skinD:"#3f7ae0",suit:"#2f3b5c",suitD:"#232d47",tie:"#4f8cff",glow:"#4f8cff",
+     eyes:"confident",mouth:"smile",acc:"headset"},
+  5:{name:"即戦力キング・ソクセン",tag:"採用即日で戦力化する伝説の王様モンスター",
+     skin:"#ffd76a",skinD:"#f0b431",suit:"#1c2030",suitD:"#12151f",tie:"#ffd24a",glow:"#ffd76a",
+     eyes:"star",mouth:"grin",acc:"crown"},
+};
+
+/* ===================== 診断 ===================== */
+function diagnose(){
+  if(Object.keys(answers).length<QUESTIONS.length){
+    document.getElementById('formErr').textContent="未回答の設問があります（"+Object.keys(answers).length+"/"+QUESTIONS.length+"問）。すべて回答してください。";return;
+  }
+  document.getElementById('formErr').textContent="";
+
+  let total=0,max=0;const cs={},cm={};CATS.forEach(c=>{cs[c]=0;cm[c]=0;});
+  QUESTIONS.forEach((q,i)=>{max+=q.w;cm[q.cat]+=q.w;if(answers[i]===q.good){total+=q.w;cs[q.cat]+=q.w;}});
+  const score=Math.round(total/max*100);
+
+  let level,color,desc,lv;
+  if(score>=85){lv=5;level="Lv.5 即戦力育成 完成型";color="#22a86f";
+    desc="教育が完全に仕組み化されています。新人は基礎を身につけた状態でOJTに入れ、年齢・レベル別の指導も機能。『即日即戦力』に最も近い理想的な体制です。";}
+  else if(score>=70){lv=4;level="Lv.4 仕組み化 実践型";color="#3a7ae0";
+    desc="標準化が進み、属人化からの脱却ができています。あと一歩、進捗の数値管理と自走教材を強化すれば、誰が入っても短期間で戦力化できる体制になります。";}
+  else if(score>=50){lv=3;level="Lv.3 移行期・標準化途上";color="#6c8cff";
+    desc="一部は仕組み化されていますが、ベテラン依存や個人差が残っています。基礎スキルの定義と教材化を進めることで、教育コストを大きく下げられる段階です。";}
+  else if(score>=30){lv=2;level="Lv.2 属人依存型";color="#e8943f";
+    desc="教育の多くがベテラン個人の経験に依存しています。『教える人がいないと育たない』状態。仕組み化の効果が最も大きく出るフェーズです。";}
+  else{lv=1;level="Lv.1 未整備・行き当たりばったり型";color="#db1527";
+    desc="教育体制がほぼ整っておらず、新人の成長が本人任せに。離職リスクも高い状態。まずは基礎スキルの言語化とスクリプト整備から着手すべきです。";}
+
+  const hc=num('f_headcount'),jr=num('f_junior'),calls=num('f_calls'),rampup=num('f_rampup'),turnover=num('f_turnover'),apo=num('f_aporate');
+  const company=document.getElementById('f_company').value||"あなたのチーム";
+  const product=document.getElementById('f_product').value||"—";
+
+  document.getElementById('screen-form').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('resCompany').textContent=company+"（商材："+product+"）";
+  document.getElementById('scoreNum').textContent=score;
+  document.getElementById('gauge').style.setProperty('--p',score);
+  const badge=document.getElementById('levelBadge');badge.textContent=level;badge.style.background=color;
+  document.getElementById('levelDesc').textContent=desc;
+
+  // カテゴリバー
+  const bars=document.getElementById('bars');bars.innerHTML="";
+  CATS.forEach(c=>{const pct=Math.round(cs[c]/cm[c]*100);
+    const row=document.createElement('div');row.className='bar-row';
+    row.innerHTML=`<div class="bl"><span>${c}</span><span class="bv">${pct}%</span></div>
+      <div class="track"><div class="fill" data-pct="${pct}" style="width:0"></div></div>`;bars.appendChild(row);});
+
+  // メタチップ
+  const meta=document.getElementById('metaList');meta.innerHTML="";const chips=[];
+  if(hc)chips.push(`営業 <b>${hc}名</b>`);
+  if(jr)chips.push(`新人比率 <b>${Math.round(jr/Math.max(hc,1)*100)}%</b>`);
+  if(calls&&hc)chips.push(`チーム日次架電 <b>${(calls*hc).toLocaleString()}件</b>`);
+  if(rampup)chips.push(`独り立ち平均 <b>${rampup}日</b>`);
+  if(turnover)chips.push(`直近離職 <b>${turnover}名</b>`);
+  if(apo)chips.push(`現状アポ率 <b>${apo}%</b>`);
+  chips.forEach(c=>{const d=document.createElement('div');d.className='chip';d.innerHTML=c;meta.appendChild(d);});
+
+  // 改善提案
+  const recoList=document.getElementById('recoList');recoList.innerHTML="";
+  const weak=CATS.map(c=>({c,pct:cs[c]/cm[c]})).sort((a,b)=>a.pct-b.pct);
+  const RECO={
+    "① 教育プログラムの仕組み化":{ic:"📘",t:"<b>基礎カリキュラム＆トークスクリプトの文書化</b>：ベテランの暗黙知を棚卸しし、年齢・レベル別の教材に落とし込む。OJT前に習得すべき最低基準を明文化します。"},
+    "② OJT・現場連携":{ic:"🤝",t:"<b>OJT前提スキルの定義とトレーナー制度</b>：基礎を終えてから現場へ、という順序を固定。ロールプレイを定例化し、放置されない指導体制を作ります。"},
+    "③ 進捗の見える化・評価":{ic:"📊",t:"<b>習熟度チェックリスト＆KPIダッシュボード</b>：架電数・アポ率・到達度を個人別に可視化。優秀者トークを録音共有し『売れる理由』を言語化します。"},
+    "④ 仕組みの自走・効率化":{ic:"⚙️",t:"<b>動画・eラーニングによる自走教材化</b>：教える側の時間に依存しない学習環境を整備し、AIツールと連携。教育負担の偏りを解消します。"},
+  };
+  weak.slice(0,3).forEach(w=>{const r=RECO[w.c];const it=document.createElement('div');it.className='reco-item';
+    it.innerHTML=`<div class="ic">${r.ic}</div><div class="rt">${r.t}</div>`;recoList.appendChild(it);});
+
+  // ピッチ
+  let saved;
+  if(rampup&&hc){const reduced=Math.round(rampup*0.4);
+    saved=`現状、独り立ちまで平均 <span class="hl">${rampup}日</span>。体系化された学習管理を導入すれば、基礎習得をOJT前に前倒しでき、立ち上がり日数を <span class="hl">最大約${reduced}日（約40%）短縮</span>できる可能性があります。`;}
+  else saved=`立ち上がり日数や架電データを入力すると、短縮効果の試算が表示されます。`;
+  document.getElementById('pitch').innerHTML=`<h3>💡 「即日即戦力」への提案</h3>
+    <p>${saved}<br><br>はい/いいえで答えるだけの本診断のように、<span class="hl">学習を仕組み化（標準化＋見える化＋自走教材）</span>すれば、ベテランがゼロから教える非効率を解消し、<span class="hl">「採用したその日から戦力になる」</span>育成体制へと近づきます。まずは最も点数の低い領域から着手するのが最短ルートです。</p>`;
+
+  window.scrollTo({top:0,behavior:'smooth'});
+  runGachaReveal(lv);
+}
+
+/* ===================== ガチャ演出 ===================== */
+function runGachaReveal(lv){
+  const stage=document.getElementById('gachaStage'),cap=document.getElementById('capsule'),
+    holder=document.getElementById('monsterHolder'),caption=document.getElementById('gachaCaption'),
+    cname=document.getElementById('charName'),body=document.getElementById('resultBody');
+  stage.className='gacha-stage';cap.classList.remove('open');holder.classList.remove('show');
+  cname.classList.remove('show');body.classList.remove('show');
+  stage.querySelectorAll('.confetti').forEach(c=>c.remove());
+  holder.innerHTML=monsterSVG(CFG[lv]);
+  caption.textContent="カプセルを回しています…";
+  stage.classList.add('shaking');
+
+  setTimeout(()=>caption.textContent="なにが出るかな…？",900);
+  setTimeout(()=>{stage.classList.remove('shaking');stage.classList.add('flash');cap.classList.add('open');},1700);
+  setTimeout(()=>{stage.classList.add('revealed');holder.classList.add('show');burstConfetti();caption.textContent="";},2050);
+  setTimeout(()=>stage.classList.remove('flash'),2250);
+  setTimeout(()=>{cname.querySelector('b').textContent="「"+CFG[lv].name+"」";cname.querySelector('span').textContent=CFG[lv].tag;cname.classList.add('show');},2400);
+  setTimeout(()=>{body.classList.add('show');document.querySelectorAll('#bars .fill').forEach(f=>f.style.width=f.dataset.pct+"%");},2700);
+}
+function burstConfetti(){
+  const stage=document.getElementById('gachaStage');
+  const cols=['#db1527','#ff5a6a','#ffb020','#ff9aa6','#4f8cff','#ffd76a'];
+  for(let i=0;i<48;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.left=(Math.random()*100)+'%';c.style.background=cols[i%cols.length];
+    c.style.animationDelay=(Math.random()*.3)+'s';c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    c.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+    const sz=(6+Math.random()*8);c.style.width=sz+'px';c.style.height=sz*0.6+'px';
+    stage.appendChild(c);setTimeout(()=>c.remove(),3400);}
+}
+
+const VIDEO_ID="RjLlN4ltIoA";
+function playVideo(){
+  document.getElementById('videoFrame').innerHTML=
+    '<iframe src="https://www.youtube.com/embed/'+VIDEO_ID+'?autoplay=1" title="秒速、即戦力人材教育システム" '+
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '+
+    'allowfullscreen></iframe>';
+}
+
+function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v;}
+function backToForm(){document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-form').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+function resetAll(){if(!confirm("入力内容をすべてリセットしますか？"))return;
+  ['f_company','f_product','f_headcount','f_junior','f_calls','f_aporate','f_rampup','f_turnover'].forEach(id=>document.getElementById(id).value="");
+  Object.keys(answers).forEach(k=>delete answers[k]);buildQuestions();
+  document.querySelectorAll('.yn button').forEach(b=>b.classList.remove('active'));document.getElementById('formErr').textContent="";}
+</script>
+</body>
+</html>
